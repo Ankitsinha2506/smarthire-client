@@ -30,3 +30,8 @@ export function formatInterviewTime(value) {
   if (providedPeriod === "PM" && hour < 12) hour += 12;
   return `${hour % 12 || 12}:${minutes}:00 ${hour >= 12 ? "PM" : "AM"}`;
 }
+
+export function formatInterviewDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(value);
+  return match ? [match[3], match[2], match[1]].join('/') : value || '—';
+}

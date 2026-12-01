@@ -1,3 +1,4 @@
+import {formatInterviewDate} from '../time';
 import {useRefreshEffect} from '../hooks/useWorkspaceRefresh';
 import React, { useEffect, useState } from "react";
 import {
@@ -151,10 +152,7 @@ function StandardDashboard() {
                     </div>
                     <div className="date">
                       <strong>
-                        {new Date(item.interviewDate).toLocaleDateString(
-                          "en-IN",
-                          { day: "2-digit", month: "short" },
-                        )}
+                        {formatInterviewDate(item.interviewDate)}
                       </strong>
                       <small>{formatInterviewTime(item.interviewTime)}</small>
                     </div>

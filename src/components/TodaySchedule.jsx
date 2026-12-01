@@ -2,6 +2,8 @@ import React from 'react';
 import { formatInterviewTime, sortInterviewsByTime } from '../time';
 import '../today-schedule.css';
 
+const displayTime = value => formatInterviewTime(value).replace(/:00 (AM|PM)$/, ' $1');
+
 function Phone({ value, name }) {
   const number = String(value || '').trim();
   const dial = number.replace(/[^\d+]/g, '');
@@ -20,7 +22,7 @@ export default function TodaySchedule({ items = [] }) {
         <tbody>{schedule.map(item => {
           const round = item.rounds?.[0] || '—';
           return <tr key={item._id}>
-            <td><time>{formatInterviewTime(item.interviewTime).replace(/:00 (AM|PM)$/, ' $1')}</time></td>
+            <td><time>{displayTime(item.interviewTime)}</time></td>
             <td className="schedule-name">{item.candidateName || '—'}</td>
             <td><span className="schedule-round" aria-label={round}>{String(round).replace(/^Round\s+(\d+)$/i, '$1').replace(/^(Final|Manager) Round$/i, '$1')}</span></td>
             <td><Phone value={item.candidateMobile} name={item.candidateName || 'candidate'}/></td>
@@ -30,7 +32,7 @@ export default function TodaySchedule({ items = [] }) {
     </div>
     {schedule.map(item => (
     <article key={item._id}>
-      <time>{formatInterviewTime(item.interviewTime)}</time>
+      <time>{displayTime(item.interviewTime)}</time>
       <div className="schedule-candidate">
         <div className="avatar soft" aria-hidden="true">{(item.candidateName || '').slice(0, 2).toUpperCase()}</div>
         <div><strong>{item.candidateName}</strong><small>{item.candidateEmail || 'Email not available'}</small><Phone value={item.candidateMobile} name={item.candidateName || 'candidate'}/></div>

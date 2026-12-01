@@ -53,7 +53,12 @@ export default function App() {
           .finally(() => setLoading(false))
       : setLoading(false);
   }, []);
-  const logout = () => {
+  const logout = async () => {
+    try {
+      const registration = await navigator.serviceWorker?.getRegistration();
+      const subscription = await registration?.pushManager?.getSubscription();
+      await subscription?.unsubscribe();
+    } catch { /* Continue sign-out if the browser service is unavailable. */ }
     localStorage.removeItem("token");
     setUser(null);
   };

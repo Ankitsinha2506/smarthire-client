@@ -1,3 +1,5 @@
+import BrowserAlerts from './BrowserAlerts';
+import {formatInterviewDate} from '../time';
 import {refreshWorkspace, useRefreshEffect} from '../hooks/useWorkspaceRefresh';
 import React, {useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -18,6 +20,17 @@ export default function BookingNotifications({role, userId}) {
     snapshots.current[source] = signature;
     if (previous !== undefined && previous !== signature) refreshWorkspace();
   }
+  const seenEntries = useRef(null);
+  const [entryAlert, setEntryAlert] = useState('');
+  useEffect(() => {
+    if (!snapshots.current.interviews) return;
+    const entries = interviews.items.filter(item => item.source !== 'support');
+    const ids = entries.map(item => item.source + ':' + item._id);
+    const fresh = seenEntries.current && entries.filter((_, i) => !seenEntries.current.has(ids[i]));
+    if (fresh?.length) setEntryAlert(fresh.length === 1 ? 'New interview entry for ' + fresh[0].candidateName : fresh.length + ' new interview entries');
+    seenEntries.current ??= new Set();
+    ids.forEach(id => seenEntries.current.add(id));
+  }, [interviews]);
   const seenSupport = useRef(new Set());
   const [supportPopup, setSupportPopup] = useState(null);
   useEffect(() => {
@@ -60,15 +73,16 @@ export default function BookingNotifications({role, userId}) {
     finally {setReading(false); refreshBookingNotifications()}
   }
   return <div className="booking-notifications" ref={root}>
+    {entryAlert && !supportPopup && <div className="support-popup" role="alert"><strong>{entryAlert}</strong><button className="secondary" onClick={() => {setOpen(true); setEntryAlert('')}}>View notifications</button><button className="secondary" onClick={() => setEntryAlert('')}>Dismiss</button></div>}
     <>{supportPopup && <div className="support-popup" role="alert"><strong>{supportPopup.kind === 'reminder' ? 'Interview reminder' : 'Support assigned'}: {supportPopup.candidateName}</strong><p>Please be available 10 minutes before {formatInterviewTime(supportPopup.interviewTime)} IST.</p><p>Contact: {supportPopup.candidateMobile || 'Not provided'}</p><button className="secondary" onClick={() => {setOpen(true); setSupportPopup(null)}}>View details</button><button className="secondary" onClick={() => setSupportPopup(null)}>Dismiss</button></div>}</>
     <button className="theme-toggle booking-bell" aria-label={`Notifications: ${count} pending or unread`} aria-expanded={open} onClick={() => setOpen(value => !value)}><Bell size={19}/>{count > 0 && <b>{count > 99 ? '99+' : count}</b>}</button>
-    {open && <div className="booking-notification-panel"><header><strong>Notifications</strong><span aria-live="polite">{count} pending / unread</span></header>
+    {open && <div className="booking-notification-panel"><header><strong>Notifications</strong><span aria-live="polite">{count} pending / unread</span></header><BrowserAlerts/>
       <div className="notification-section-heading"><strong>Interviews & support · {interviews.count}</strong>{interviews.items.length > 0 && <button disabled={reading} onClick={() => markRead(interviews.items)}>{reading ? 'Saving…' : 'Mark displayed as read'}</button>}</div>
       {interviewError && <p role="alert">{interviewError}</p>}
       <div className="interview-notification-list">
         {interviews.items.length ? interviews.items.map(item => <div className="interview-notification-item" key={`${item.source}-${item._id}`}>
           <CalendarPlus size={19}/><div>{item.source !== 'support' && <Link to={`/interviews?entry=${encodeURIComponent(item._id)}`} onClick={() => setOpen(false)}>View interview details</Link>}<strong>{item.source === 'support' ? `${item.kind === 'reminder' ? 'Reminder: support' : 'Assigned to support'} ` : ''}{item.candidateName}</strong>
-          <small>{item.interviewDate ? new Date(item.interviewDate).toLocaleDateString('en-IN', {day: '2-digit', month: 'short', year: 'numeric'}) : 'Date not provided'} · {formatInterviewTime(item.interviewTime)}</small>
+          <small>{item.interviewDate ? formatInterviewDate(item.interviewDate) : 'Date not provided'} · {formatInterviewTime(item.interviewTime)}</small>
           {item.source === 'support' && <><small>Be available 10 minutes early · IST</small><small>Contact: {item.candidateMobile || 'Not provided'}</small></>}
           <small className="notification-technology">{item.technology || 'Technology not provided'}</small>
           <small>{item.companyName}{item.source === 'google-sheet' ? ' · Google Form' : ''}</small></div>
@@ -79,7 +93,7 @@ export default function BookingNotifications({role, userId}) {
       {error && <p role="alert">{error}</p>}
       {data.items.length ? data.items.map(item => <Link key={item._id} to={`/booking-requests?entry=${encodeURIComponent(item._id)}`} onClick={() => {setOpen(false); refreshBookingNotifications()}}>
         {item.status === 'Pending' ? <Clock3 size={19}/> : item.status === 'Approved' ? <CheckCircle2 size={19}/> : <XCircle size={19}/>}
-        <span><strong>{role === 'admin' ? `${item.staff?.name || 'Staff'} requested an interview slot` : `Your interview slot is ${item.status.toLowerCase()} by admin`}</strong><small>{item.details.candidateName} · {new Date(item.details.interviewDate).toLocaleDateString('en-IN')} · {formatInterviewTime(item.details.interviewTime)}</small><small>{item.details.technology}</small></span>
+        <span><strong>{role === 'admin' ? `${item.staff?.name || 'Staff'} requested an interview slot` : `Your interview slot is ${item.status.toLowerCase()} by admin`}</strong><small>{item.details.candidateName} · {formatInterviewDate(item.details.interviewDate)} · {formatInterviewTime(item.details.interviewTime)}</small><small>{item.details.technology}</small></span>
       </Link>) : <p>No {role === 'admin' ? 'pending requests' : 'unread notifications'}.</p>}
       <Link className="booking-notification-footer" to="/booking-requests" onClick={() => {setOpen(false); refreshBookingNotifications()}}>View all booking requests</Link>
     </div>}

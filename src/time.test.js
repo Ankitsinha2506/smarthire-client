@@ -20,3 +20,10 @@ test('keeps equal times stable and puts missing or invalid times last', () => {
     assert.equal(interviewTimeSeconds(value), Infinity);
   }
 });
+
+test('orders the full daily schedule from earliest to latest', () => {
+  const times = ['03:00', '11:30 AM', '', '12:00 PM', '11:00', '10:30'];
+  const items = times.map(interviewTime => ({interviewTime}));
+  assert.deepEqual(sortInterviewsByTime(items).map(item => item.interviewTime),
+    ['03:00', '10:30', '11:00', '11:30 AM', '12:00 PM', '']);
+});
