@@ -1,3 +1,4 @@
+import DateRangeFilter from '../components/DateRangeFilter';
 import {useRefreshEffect} from '../hooks/useWorkspaceRefresh';
 import React,{useEffect,useMemo,useState} from 'react';
 import {UsersRound,CalendarCheck2,BriefcaseBusiness,TrendingUp,UserCog,Target,CalendarRange,UserX,Building2,Code2,Activity,AlertTriangle,ArrowUpRight,Clock3} from 'lucide-react';
@@ -20,7 +21,7 @@ export default function AdminAnalytics(){
   const k=data?.kpis||{},periodLabel=rangeOptions.find(([key])=>key===period)?.[1]||'Selected period';
   const cards=[['Total interviews',k.total,BriefcaseBusiness,'violet'],["Today's interviews",k.today,CalendarCheck2,'cyan'],['Upcoming',k.upcoming,CalendarRange,'blue'],['Unassigned',k.unassigned,UserX,'pink'],['Candidates',k.registered,UsersRound,'blue'],['Active staff',k.activeStaff,UserCog,'amber'],['Selected / placed',k.selected,Target,'green'],['Selection rate',`${k.conversion||0}%`,TrendingUp,'pink']];
   return <div className={loading?'bi-dashboard bi-loading':'bi-dashboard'}>
-    <section className="bi-title"><div><div className="bi-meta"><span className="eyebrow">{greeting.date} · ADMIN INTELLIGENCE</span><span className="bi-live-clock" title="Live clock"><Clock3 size={13}/>{now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</span></div><h1>{greeting.title}</h1><p>{greeting.message}</p></div><div className="bi-title-actions"><div className="quickranges compactranges">{rangeOptions.map(([key,label])=><button key={key} className={period===key?'active':''} onClick={()=>setPeriod(key)}>{label}</button>)}</div></div></section>
+    <section className="bi-title"><div><div className="bi-meta"><span className="eyebrow">{greeting.date} · ADMIN INTELLIGENCE</span><span className="bi-live-clock" title="Live clock"><Clock3 size={13}/>{now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</span></div><h1>{greeting.title}</h1><p>{greeting.message}</p></div><div className="bi-title-actions"><DateRangeFilter value={period} onChange={setPeriod}/> </div></section>
     <section className="bi-kpis executive-kpis">{cards.map(([label,value,Icon,tone])=><article className={`bi-kpi ${tone}`} key={label}><div><span>{label}</span><strong>{value??'—'}</strong></div><i><Icon/></i></article>)}</section>
     <section className="executive-calendar"><ExecutiveSummary data={data}/><InterviewCalendar role="admin" todayScheduleId="today-schedule"/></section>
     <TomorrowSchedule items={tomorrow} showSupport/>

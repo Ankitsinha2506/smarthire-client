@@ -42,6 +42,7 @@ function PwdInput({ value, onChange, minLength }) {
 }
 
 const permissionOptions = [
+  ["questions", "Interview questions", "View and fill questions for assigned interviews"],
   ["dashboard", "Dashboard", "View staff dashboard and analytics"],
   ["interviews", "Interview section", "View interview records and details"],
   ["createInterview", "Create schedules", "Add new interview schedules"],
@@ -50,7 +51,7 @@ const permissionOptions = [
   ["googleSheet", "Google Sheet data", "View linked Google Form responses"],
 ];
 const defaultPermissions = Object.fromEntries(
-  permissionOptions.map(([key]) => [key, true]),
+  permissionOptions.map(([key]) => [key, key !== "questions"]),
 );
 const totalPermissionSlots = permissionOptions.length + 1;
 const nameOnly = (value) => value.replace(/[^A-Za-z\s]/g, "");
@@ -76,7 +77,7 @@ export default function Users() {
     [query, setQuery] = useState(""),
     [show, setShow] = useState(false),
     [editingStaff, setEditingStaff] = useState(null),
-    [deletingStaff, setDeletingStaff] = useState(null),
+    [deleteTarget, setDeleteTarget] = useState(null),
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -157,15 +158,18 @@ export default function Users() {
     });
     load();
   }
+  const isCandidateDelete = deleteTarget?.role === "user";
+  const accountLabel = isCandidateDelete ? "Candidate" : "Staff";
   async function confirmDelete(event) {
     event.preventDefault();
     if(deleting) return;
     setDeleting(true); setDeleteError("");
     try {
-      await api(`/admin/staff/${deletingStaff._id}`, {method:"DELETE"});
-      setUsers(current => current.filter(user => user._id !== deletingStaff._id));
-      setNotice(`${deletingStaff.name}'s staff account was deleted.`);
-      setDeletingStaff(null);
+      await api(`/admin/${isCandidateDelete ? "candidates" : "staff"}/${deleteTarget._id}`, {method:"DELETE"});
+      const updateList = isCandidateDelete ? setCandidates : setUsers;
+      updateList(current => current.filter(user => user._id !== deleteTarget._id));
+      setNotice(`${deleteTarget.name}'s account was permanently deleted.`);
+      setDeleteTarget(null);
       setError("");
     } catch(error) {setDeleteError(error.message)}
     finally {setDeleting(false)}
@@ -185,9 +189,9 @@ export default function Users() {
     }
   }
   useEffect(() => {
-    document.body.style.overflow = show || editingStaff || deletingStaff ? "hidden" : "";
+    document.body.style.overflow = show || editingStaff || deleteTarget ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
-  }, [show, editingStaff, deletingStaff]);
+  }, [show, editingStaff, deleteTarget]);
 
   return (
     <>
@@ -258,7 +262,9 @@ export default function Users() {
                 <th>In progress</th>
                 <th>Selected</th>
                 <th>Last interview</th>
+                <th>Question access</th>
                 <th>Access</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -297,6 +303,9 @@ export default function Users() {
                           )
                         : "No interviews yet"}
                     </td>
+                    <td><label className="toggle"><input type="checkbox" aria-label={`Question access for ${c.name}`} checked={c.permissions?.questions === true} onChange={async event=>{
+                        try {await api('/admin/users/'+c._id,{method:'PATCH',body:JSON.stringify({permissions:{questions:event.target.checked}})});await load()} catch(error){setError(error.message)}
+                      }}/><i/></label></td>
                     <td>
                       <label className="toggle">
                         <input
@@ -307,11 +316,12 @@ export default function Users() {
                         <i />
                       </label>
                     </td>
+                    <td><button type="button" className="iconbtn danger" title="Delete candidate account" aria-label={`Delete candidate ${c.name}`} onClick={()=>{setDeleteError("");setDeleteTarget({...c,role:"user"})}}><Trash2 size={17} aria-hidden="true"/></button></td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" className="empty">
+                  <td colSpan="10" className="empty">
                     No candidates found.
                   </td>
                 </tr>
@@ -416,7 +426,7 @@ export default function Users() {
                           <i />
                         </label>
                       </td>
-                      <td>{u.role === "staff" && <button type="button" className="iconbtn danger" title="Delete staff account" aria-label={`Delete staff ${u.name}`} onClick={() => {setDeleteError(""); setDeletingStaff(u)}}><Trash2 size={17} aria-hidden="true"/></button>}</td>
+                      <td>{u.role === "staff" && <button type="button" className="iconbtn danger" title="Delete staff account" aria-label={`Delete staff ${u.name}`} onClick={() => {setDeleteError(""); setDeleteTarget(u)}}><Trash2 size={17} aria-hidden="true"/></button>}</td>
                     </tr>
                   );
                 })}
@@ -424,10 +434,10 @@ export default function Users() {
           </table>
         </div>
       </section>
-      {deletingStaff && createPortal(
-        <div className="staff-delete-backdrop" onClick={event => {if(event.target === event.currentTarget && !deleting) setDeletingStaff(null)}}>
+      {deleteTarget && createPortal(
+        <div className="staff-delete-backdrop" onClick={event => {if(event.target === event.currentTarget && !deleting) setDeleteTarget(null)}}>
           <form className="staff-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-staff-title" aria-describedby="delete-staff-description" aria-busy={deleting} onSubmit={confirmDelete} onKeyDown={event => {
-            if(event.key === "Escape" && !deleting) {event.preventDefault(); setDeletingStaff(null)}
+            if(event.key === "Escape" && !deleting) {event.preventDefault(); setDeleteTarget(null)}
             if(event.key === "Tab") {
               const buttons = [...event.currentTarget.querySelectorAll("button:not(:disabled)")];
               const first = buttons[0], last = buttons.at(-1);
@@ -435,17 +445,17 @@ export default function Users() {
               else if(!event.shiftKey && document.activeElement === last) {event.preventDefault(); first?.focus()}
             }
           }}>
-            <button type="button" className="staff-delete-close" title="Close" aria-label="Close confirmation" disabled={deleting} onClick={() => setDeletingStaff(null)}><X size={19}/></button>
+            <button type="button" className="staff-delete-close" title="Close" aria-label="Close confirmation" disabled={deleting} onClick={() => setDeleteTarget(null)}><X size={19}/></button>
             <div className="staff-delete-content">
               <span className="staff-delete-symbol"><Trash2 size={25} aria-hidden="true"/></span>
-              <span className="staff-delete-eyebrow">STAFF ACCOUNT</span>
-              <h2 id="delete-staff-title">Delete this staff member?</h2>
+              <span className="staff-delete-eyebrow">{accountLabel.toUpperCase()} ACCOUNT</span>
+              <h2 id="delete-staff-title">Delete this {accountLabel.toLowerCase()} account?</h2>
               <p id="delete-staff-description" className="staff-delete-intro">This permanently removes their account and workspace access. This action cannot be undone.</p>
-              <div className="staff-delete-person"><span className="staff-delete-avatar">{deletingStaff.name.slice(0,2).toUpperCase()}</span><div><strong>{deletingStaff.name}</strong><span>{deletingStaff.email}</span></div><span className="staff-delete-role">Staff</span></div>
-              <div className="staff-delete-summary"><p><Trash2 size={15} aria-hidden="true"/><span>Support assignments and alerts will be removed. Pending booking requests will be rejected.</span></p><p><ShieldCheck size={16} aria-hidden="true"/><span>Interview records and booking history will be kept.</span></p></div>
+              <div className="staff-delete-person"><span className="staff-delete-avatar">{deleteTarget.name.slice(0,2).toUpperCase()}</span><div><strong>{deleteTarget.name}</strong><span>{deleteTarget.email}</span></div><span className="staff-delete-role">{accountLabel}</span></div>
+              <div className="staff-delete-summary">{!isCandidateDelete && <p><Trash2 size={15} aria-hidden="true"/><span>Support assignments and alerts will be removed. Pending booking requests will be rejected.</span></p>}<p><ShieldCheck size={16} aria-hidden="true"/><span>{isCandidateDelete ? "Existing interviews and their questions are retained under administrator ownership." : "Interview records and booking history will be kept."}</span></p></div>
               {deleteError && <div className="alert" role="alert">{deleteError}</div>}
             </div>
-            <div className="staff-delete-footer"><button type="button" className="staff-delete-cancel" autoFocus disabled={deleting} onClick={() => setDeletingStaff(null)}>Keep staff member</button><button type="submit" className="staff-delete-confirm" disabled={deleting}><Trash2 size={16} aria-hidden="true"/>{deleting ? "Deleting…" : "Delete staff"}</button></div>
+            <div className="staff-delete-footer"><button type="button" className="staff-delete-cancel" autoFocus disabled={deleting} onClick={() => setDeleteTarget(null)}>Keep account</button><button type="submit" className="staff-delete-confirm" disabled={deleting}><Trash2 size={16} aria-hidden="true"/>{deleting ? "Deleting…" : "Delete " + accountLabel.toLowerCase()}</button></div>
           </form>
         </div>, document.body
       )}

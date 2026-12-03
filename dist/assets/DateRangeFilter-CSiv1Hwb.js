@@ -1,0 +1,1 @@
+import{R as r}from"./index-CnjTU_5H.js";import{r as n}from"./dateRanges-rI7TL3Ui.js";function p({value:t,onChange:a}){return r.createElement("div",{className:"period-selector",role:"group","aria-label":"Date range"},n.map(([e,o])=>r.createElement("button",{key:e,type:"button","aria-pressed":t===e,onClick:()=>a(e)},o)))}export{p as D};

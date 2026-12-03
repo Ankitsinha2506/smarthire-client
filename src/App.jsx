@@ -10,6 +10,7 @@ const Users = lazy(() => import("./pages/Users"));
 const Audit = lazy(() => import("./pages/Audit"));
 const ChangePassword = lazy(() => import("./pages/ChangePassword"));
 const BookingRequests = lazy(() => import("./pages/BookingRequests"));
+const InterviewQuestions = lazy(() => import("./pages/InterviewQuestions"));
 const GoogleSheet = lazy(() => import("./pages/GoogleSheet"));
 const Auth = createContext();
 export const useAuth = () => useContext(Auth);
@@ -100,6 +101,7 @@ export default function App() {
               </Guard>
             }
           />
+          <Route path="questions" element={user?.role === "admin" || user?.permissions?.questions ? <InterviewQuestions/> : <Navigate to="/" replace/>}/>
           <Route path="booking-requests" element={<Guard roles={["admin", "staff"]}><BookingRequests /></Guard>} />
           <Route
             path="google-sheet"

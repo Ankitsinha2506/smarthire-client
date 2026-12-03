@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   FilePlus2,
+  BookOpen,
   Users,
   History,
   LogOut,
@@ -63,6 +64,7 @@ export default function Layout() {
   };
   const links = [
     ...(has("dashboard") ? [["/", LayoutDashboard, "Overview"]] : []),
+    ...(user.role === "admin" || user.permissions?.questions ? [["/questions", BookOpen, "Interview questions"]] : []),
     ...(has("interviews") ? [["/interviews", CalendarDays, "Interviews"]] : []),
     ...(user.role !== "admin" && has("createInterview")
       ? [["/interviews/new", FilePlus2, "Book Your Slot"]]

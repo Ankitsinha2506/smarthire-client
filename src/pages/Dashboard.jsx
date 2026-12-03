@@ -1,3 +1,4 @@
+import DateRangeFilter from '../components/DateRangeFilter';
 import {formatInterviewDate} from '../time';
 import {useRefreshEffect} from '../hooks/useWorkspaceRefresh';
 import React, { useEffect, useState } from "react";
@@ -99,17 +100,7 @@ function StandardDashboard() {
           <strong>Dashboard period</strong>
           <span>Showing {periodLabel?.toLowerCase()}</span>
         </div>
-        <div className="quickranges compactranges">
-          {rangeOptions.map(([key, label]) => (
-            <button
-              key={key}
-              className={period === key ? "active" : ""}
-              onClick={() => setPeriod(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <DateRangeFilter value={period} onChange={setPeriod}/> 
       </div>
       <div className={loading ? "statgrid loadingstats" : "statgrid"}>
         {cards.map(([label, value, Icon, color]) => (

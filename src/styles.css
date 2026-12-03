@@ -109,3 +109,11 @@ h1,h2,h3,.brand{letter-spacing:-.035em}button,a,input,select,textarea{transition
 
 .workspace-refresh:disabled{opacity:.65;cursor:wait}.workspace-refresh:disabled:hover{transform:none}
 @media(prefers-reduced-motion:reduce){.workspace-refresh .spinning{animation:none}}
+
+.question-bank .question-record {padding:1rem 0;border-bottom:1px solid var(--border,#ddd)}
+.question-record summary {cursor:pointer;line-height:1.8}
+.question-record summary > * {margin-inline-end:1.25rem}
+.question-record form {display:grid;gap:.65rem;max-width:50rem;margin-block:1rem}
+.question-record textarea {display:block;width:100%;margin-top:.4rem}
+.question-record form button {justify-self:start}
+.question-bank .headbuttons {flex-wrap:wrap}

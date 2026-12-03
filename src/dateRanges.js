@@ -6,7 +6,6 @@ const localDate = (value) => {
 
 export const rangeOptions = [
   ["today", "Today"],
-  ["tomorrow", "Tomorrow"],
   ["yesterday", "Yesterday"],
   ["7d", "Last 7 days"],
   ["15d", "Last 15 days"],
@@ -14,9 +13,9 @@ export const rangeOptions = [
   ["all", "All time"],
 ];
 
-export function getDateRange(key) {
+export function getDateRange(key, now = new Date()) {
   if (key === "all") return { from: "", to: "" };
-  const today = new Date();
+  const today = new Date(now);
   today.setHours(0, 0, 0, 0);
   if (key === "tomorrow") {
     const day = new Date(today);

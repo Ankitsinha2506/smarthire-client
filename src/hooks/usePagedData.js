@@ -2,7 +2,7 @@ import {useRefreshEffect} from './useWorkspaceRefresh';
 import {useCallback, useEffect, useState} from 'react';
 import {api} from '../api';
 export default function usePagedData(path, search = '') {
-  const [page, setPage] = useState(1), [limit, setLimit] = useState(25);
+  const [page, setPage] = useState(1), [limit, setLimit] = useState(50);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState({items: [], rows: [], headers: [], total: 0, page: 1, pages: 1});
   const [loading, setLoading] = useState(true), [error, setError] = useState('');
