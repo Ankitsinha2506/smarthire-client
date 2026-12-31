@@ -6,6 +6,7 @@ const localDate = (value) => {
 
 export const rangeOptions = [
   ["today", "Today"],
+  ["tomorrow", "Tomorrow"],
   ["yesterday", "Yesterday"],
   ["7d", "Last 7 days"],
   ["15d", "Last 15 days"],

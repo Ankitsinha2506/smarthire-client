@@ -18,13 +18,22 @@ export default function TodaySchedule({ items = [] }) {
   return <div className="today-schedule-list">
     <div className="schedule-mobile">
       <table aria-label="Today's interview schedule">
-        <thead><tr>{['Time', 'Candidate', 'Round', 'Mobile'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <thead><tr>
+          <th scope="col">Time</th>
+          <th scope="col">Candidate</th>
+          <th scope="col" className="schedule-tablet-col">Company</th>
+          <th scope="col">Round</th>
+          <th scope="col" className="schedule-tablet-col">Status</th>
+          <th scope="col">Mobile</th>
+        </tr></thead>
         <tbody>{schedule.map(item => {
           const round = item.rounds?.[0] || '—';
           return <tr key={item._id}>
             <td><time>{displayTime(item.interviewTime)}</time></td>
             <td className="schedule-name">{item.candidateName || '—'}</td>
+            <td className="schedule-tablet-col schedule-company">{item.companyName || '—'}</td>
             <td><span className="schedule-round" aria-label={round}>{String(round).replace(/^Round\s+(\d+)$/i, '$1').replace(/^(Final|Manager) Round$/i, '$1')}</span></td>
+            <td className="schedule-tablet-col"><span className={`status ${(item.status || '').toLowerCase().replace(' ', '-')}`}>{item.status}</span></td>
             <td><Phone value={item.candidateMobile} name={item.candidateName || 'candidate'}/></td>
           </tr>;
         })}</tbody>

@@ -5,7 +5,11 @@ import {
   Search,
   MessageSquare,
   FileSpreadsheet,
+  UsersRound,
+  ClipboardList,
+  CheckCircle2,
 } from "lucide-react";
+import "./questions-polish.css";
 import React, { useRef, useState } from "react";
 import { useAuth } from "../App";
 import { api, download } from "../api";
@@ -47,11 +51,16 @@ function QuestionRow({ item, canWrite, canDownload, onDownload, onSave }) {
     }
   }
   return (
-    <details className="interview-question-card">
+    <details className={`interview-question-card ${item.questions.length ? "has-questions" : "no-questions"}`}>
       <summary>
-        <span className="question-person">
-          <strong>{item.candidateName}</strong>
-          <small>{item.companyName}</small>
+        <span className="q-person-wrap">
+          <span className="q-avatar" aria-hidden="true">
+            {String(item.candidateName || "IN").slice(0, 2).toUpperCase()}
+          </span>
+          <span className="question-person">
+            <strong>{item.candidateName}</strong>
+            <small>{item.companyName}</small>
+          </span>
         </span>
         <span className="question-appointment">
           {formatInterviewDate(item.interviewDate)} ·{" "}
@@ -259,6 +268,24 @@ export default function InterviewQuestions() {
             </>
           )}
         </div>
+      </div>
+      <div className="q-stats" aria-label="Question bank summary">
+        <article className="q-stat">
+          <div><span>Candidates</span><strong>{paging.result.candidates ?? 0}</strong></div>
+          <i className="violet"><UsersRound size={18} /></i>
+        </article>
+        <article className="q-stat">
+          <div><span>Total interviews</span><strong>{paging.result.total ?? 0}</strong></div>
+          <i className="blue"><ClipboardList size={18} /></i>
+        </article>
+        <article className="q-stat">
+          <div><span>With questions</span><strong>{paging.result.items.filter((x) => x.questions?.length > 0).length}</strong></div>
+          <i className="green"><CheckCircle2 size={18} /></i>
+        </article>
+        <article className="q-stat">
+          <div><span>Total questions</span><strong>{paging.result.items.reduce((sum, x) => sum + (x.questions?.length || 0), 0)}</strong></div>
+          <i className="amber"><MessageSquare size={18} /></i>
+        </article>
       </div>
       <div className="question-search-panel">
         <div className="question-search-fields question-range-toolbar">

@@ -1,0 +1,110 @@
+/* Clean, crisp responsive filter bar for Google responses (/google-sheet) */
+.gs-controls {
+  display: grid;
+  gap: 12px;
+  padding: 0 24px 18px;
+}
+
+.gs-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gs-search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gs-search-row .search {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0 !important;
+}
+.gs-search-row .sheet-count {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.gs-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--soft, rgba(248, 250, 252, 0.85));
+  border: 1px solid var(--line, #e2e8f0);
+}
+
+.gs-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.gs-field span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted, #64748b);
+  padding-left: 2px;
+}
+.gs-field select,
+.gs-field input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #e2e8f0);
+  background: var(--card, #fff);
+  color: var(--ink, #1f2937);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  text-overflow: ellipsis;
+}
+.gs-field select:focus,
+.gs-field input[type="date"]:focus {
+  border-color: #F97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+}
+
+.gs-clear-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+[data-theme="dark"] .gs-filter-grid {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+[data-theme="dark"] .gs-field select,
+[data-theme="dark"] .gs-field input[type="date"] {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  color-scheme: dark;
+}
+
+@media (max-width: 1120px) {
+  .gs-filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .gs-controls {
+    padding: 0 14px 16px;
+  }
+  .gs-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px;
+  }
+  .gs-filter-grid .gs-field:first-child {
+    grid-column: 1 / -1;
+  }
+}

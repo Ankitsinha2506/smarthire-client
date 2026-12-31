@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /login
+Disallow: /users
+Disallow: /audit
+Disallow: /google-sheet
+Disallow: /booking-requests
+Disallow: /interviews
+Disallow: /questions
+Disallow: /change-password

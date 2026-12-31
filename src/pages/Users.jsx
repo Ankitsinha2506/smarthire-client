@@ -1,7 +1,9 @@
 import './delete-staff-dialog.css';
+import './users-tabs.css';
 import {useRefreshEffect} from '../hooks/useWorkspaceRefresh';
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { api } from "../api";
 import {
   UserPlus,
@@ -33,7 +35,8 @@ function PwdInput({ value, onChange, minLength }) {
         type="button"
         className="pwd-toggle"
         onClick={() => setShow((s) => !s)}
-        tabIndex={-1}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
       >
         {show ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
@@ -71,10 +74,13 @@ function enabledPermissionCount(permissions = {}) {
   return enabledFeatures + Number(hasSheetVisibility);
 }
 
-export default function Users() {
+export default function Users({ section = "candidates" }) {
+  const isStaffView = section === "staff";
   const [users, setUsers] = useState([]),
     [candidates, setCandidates] = useState([]),
     [query, setQuery] = useState(""),
+    [staffQuery, setStaffQuery] = useState(""),
+    [placementFilter, setPlacementFilter] = useState("all"),
     [show, setShow] = useState(false),
     [editingStaff, setEditingStaff] = useState(null),
     [deleteTarget, setDeleteTarget] = useState(null),
@@ -108,22 +114,52 @@ export default function Users() {
   }, []);
   const visible = useMemo(
     () =>
-      candidates.filter((c) =>
-        `${c.name} ${c.email} ${c.phone}`
+      candidates.filter((c) => {
+        const matchesQuery = `${c.name} ${c.email} ${c.phone}`
           .toLowerCase()
-          .includes(query.toLowerCase()),
-      ),
-    [candidates, query],
+          .includes(query.toLowerCase());
+        const placed = Boolean(c.isPlaced);
+        const matchesPlacement =
+          placementFilter === "all" ||
+          (placementFilter === "placed" && placed) ||
+          (placementFilter === "not-placed" && !placed);
+        return matchesQuery && matchesPlacement;
+      }),
+    [candidates, query, placementFilter],
   );
-  const totals = useMemo(
-    () => ({
+  const internalUsers = useMemo(
+    () =>
+      users
+        .filter((u) => u.role !== "user")
+        .filter((u) =>
+          `${u.name} ${u.email} ${u.phone || ""} ${u.role}`
+            .toLowerCase()
+            .includes(staffQuery.toLowerCase()),
+        ),
+    [users, staffQuery],
+  );
+  const staffTotals = useMemo(() => {
+    const internal = users.filter((u) => u.role !== "user");
+    return {
+      total: internal.length,
+      activeStaff: internal.filter((u) => u.role === "staff" && u.active).length,
+      admins: internal.filter((u) => u.role === "admin").length,
+      inactive: internal.filter((u) => !u.active).length,
+    };
+  }, [users]);
+  const totals = useMemo(() => {
+    const placedCount = candidates.filter((c) => c.isPlaced).length;
+    return {
       candidates: candidates.length,
+      placed: placedCount,
+      placementRate: candidates.length
+        ? Math.round((placedCount / candidates.length) * 100)
+        : 0,
       interviews: candidates.reduce((n, c) => n + c.totalInterviews, 0),
       selected: candidates.reduce((n, c) => n + c.selected, 0),
       active: candidates.filter((c) => c.active).length,
-    }),
-    [candidates],
-  );
+    };
+  }, [candidates]);
 
   async function create(event) {
     event.preventDefault();
@@ -157,6 +193,23 @@ export default function Users() {
       body: JSON.stringify({ active: value }),
     });
     load();
+  }
+  async function togglePlaced(candidate, value) {
+    setError("");
+    try {
+      await api("/admin/users/" + candidate._id, {
+        method: "PATCH",
+        body: JSON.stringify({ placed: value }),
+      });
+      setNotice(
+        value
+          ? `${candidate.name} marked as placed.`
+          : `${candidate.name} unmarked as placed.`,
+      );
+      await load();
+    } catch (e) {
+      setError(e.message);
+    }
   }
   const isCandidateDelete = deleteTarget?.role === "user";
   const accountLabel = isCandidateDelete ? "Candidate" : "Staff";
@@ -197,19 +250,46 @@ export default function Users() {
     <>
       <div className="pagehead">
         <div>
-          <span className="eyebrow">CANDIDATE ANALYTICS</span>
-          <h1>Candidate interview counts</h1>
+          <span className="eyebrow">
+            {isStaffView ? "TEAM ACCESS" : "CANDIDATE ANALYTICS"}
+          </span>
+          <h1>{isStaffView ? "Staff & admin accounts" : "Candidates"}</h1>
           <p>
-            See exactly how many interviews every registered candidate has
-            attended.
+            {isStaffView
+              ? "Manage internal staff accounts, permissions, and workspace access."
+              : "Track candidate interviews, selections, and verify placed students."}
           </p>
         </div>
-        <button className="primary" onClick={() => {setError(""); setShow(true)}}>
-          <UserPlus size={18} /> Add staff
-        </button>
+        <div className="users-header-actions">
+          <div className="users-tabs" role="tablist" aria-label="Account sections">
+            <Link
+              to="/users"
+              role="tab"
+              aria-selected={!isStaffView}
+              className={`users-tab ${!isStaffView ? "active" : ""}`}
+            >
+              Candidates <span className="users-tab-count">{candidates.length}</span>
+            </Link>
+            <Link
+              to="/staff"
+              role="tab"
+              aria-selected={isStaffView}
+              className={`users-tab ${isStaffView ? "active" : ""}`}
+            >
+              Staff &amp; admins <span className="users-tab-count">{staffTotals.total}</span>
+            </Link>
+          </div>
+          {isStaffView && (
+            <button className="primary" onClick={() => {setError(""); setShow(true)}}>
+              <UserPlus size={18} /> Add staff
+            </button>
+          )}
+        </div>
       </div>
       {notice && <div className="success-alert" role="status">{notice}</div>}
       {error && !show && !editingStaff && <div className="alert" role="alert">{error}</div>}
+      {!isStaffView ? (
+      <>
       <div className="statgrid adminstats">
         <Mini
           icon={UsersRound}
@@ -225,31 +305,55 @@ export default function Users() {
         />
         <Mini
           icon={Trophy}
-          label="Total selections"
-          value={totals.selected}
+          label="Placed candidates"
+          value={totals.placed}
           color="green"
         />
         <Mini
           icon={Activity}
-          label="Active candidates"
-          value={totals.active}
+          label="Placement rate"
+          value={`${totals.placementRate}%`}
           color="amber"
         />
       </div>
       <section className="panel tablepanel candidatepanel">
-        <div className="panelhead">
+        <div className="panelhead" style={{ flexWrap: "wrap", gap: 12 }}>
           <div>
             <h3>Candidate performance</h3>
-            <p>Interview totals are linked to each candidate login</p>
+            <p>Mark verified students as placed to track placement rate accurately</p>
           </div>
-          <label className="search compact">
-            <Search />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search candidates…"
-            />
-          </label>
+          <div className="users-toolbar-actions">
+            <div className="users-filter-pills" role="group" aria-label="Filter by placement status">
+              {[
+                ["all", "All"],
+                ["placed", "Placed"],
+                ["not-placed", "Not placed"],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`users-filter-pill ${placementFilter === key ? "active" : ""}`}
+                  onClick={() => setPlacementFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className="users-search" aria-label="Search candidates">
+              <Search size={16} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search candidates…"
+              />
+              {query && (
+                <button type="button" className="users-search-clear" aria-label="Clear search" onClick={() => setQuery("")}>
+                  <X size={12} />
+                </button>
+              )}
+            </label>
+          </div>
         </div>
         <div className="tablewrap">
           <table>
@@ -261,6 +365,7 @@ export default function Users() {
                 <th>Scheduled</th>
                 <th>In progress</th>
                 <th>Selected</th>
+                <th>Placed</th>
                 <th>Last interview</th>
                 <th>Question access</th>
                 <th>Access</th>
@@ -296,6 +401,24 @@ export default function Users() {
                       <span className="countpill success">{c.selected}</span>
                     </td>
                     <td>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-start" }}>
+                        <label className="toggle" title={c.isPlaced ? "Unmark as placed" : "Mark as placed"}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Mark ${c.name} as placed`}
+                            checked={Boolean(c.isPlaced)}
+                            onChange={(e) => togglePlaced(c, e.target.checked)}
+                          />
+                          <i />
+                        </label>
+                        {c.isPlaced && (
+                          <small style={{ color: "#15803d", fontWeight: 600, fontSize: 11 }}>
+                            Placed{c.placedAt ? ` · ${new Date(c.placedAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}` : ""}
+                          </small>
+                        )}
+                      </div>
+                    </td>
+                    <td>
                       {c.lastInterview
                         ? new Date(c.lastInterview).toLocaleDateString(
                             "en-IN",
@@ -321,7 +444,7 @@ export default function Users() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="empty">
+                  <td colSpan="11" className="empty">
                     No candidates found.
                   </td>
                 </tr>
@@ -330,12 +453,55 @@ export default function Users() {
           </table>
         </div>
       </section>
+      </>
+      ) : (
+      <>
+      <div className="statgrid adminstats">
+        <Mini
+          icon={UsersRound}
+          label="Total internal"
+          value={staffTotals.total}
+          color="purple"
+        />
+        <Mini
+          icon={ShieldCheck}
+          label="Active staff"
+          value={staffTotals.activeStaff}
+          color="green"
+        />
+        <Mini
+          icon={Settings2}
+          label="Admins"
+          value={staffTotals.admins}
+          color="blue"
+        />
+        <Mini
+          icon={Activity}
+          label="Inactive accounts"
+          value={staffTotals.inactive}
+          color="amber"
+        />
+      </div>
       <section className="panel tablepanel staffpanel">
         <div className="panelhead">
           <div>
             <h3>Admin & staff accounts</h3>
-            <p>Manage internal workspace access</p>
+            <p>Manage internal workspace access and permissions</p>
           </div>
+          <label className="users-search" aria-label="Search staff and admins">
+            <Search size={16} />
+            <input
+              type="search"
+              value={staffQuery}
+              onChange={(e) => setStaffQuery(e.target.value)}
+              placeholder="Search staff & admins…"
+            />
+            {staffQuery && (
+              <button type="button" className="users-search-clear" aria-label="Clear search" onClick={() => setStaffQuery("")}>
+                <X size={12} />
+              </button>
+            )}
+          </label>
         </div>
         <div className="tablewrap">
           <table>
@@ -352,8 +518,7 @@ export default function Users() {
               </tr>
             </thead>
             <tbody>
-              {users
-                .filter((u) => u.role !== "user")
+              {internalUsers.length ? internalUsers
                 .map((u) => {
                   const passwordDate = u.passwordResetAt || u.passwordChangedAt;
                   return (
@@ -429,11 +594,19 @@ export default function Users() {
                       <td>{u.role === "staff" && <button type="button" className="iconbtn danger" title="Delete staff account" aria-label={`Delete staff ${u.name}`} onClick={() => {setDeleteError(""); setDeleteTarget(u)}}><Trash2 size={17} aria-hidden="true"/></button>}</td>
                     </tr>
                   );
-                })}
+                }) : (
+                <tr>
+                  <td colSpan="8" className="empty">
+                    No staff or admin accounts found.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </section>
+      </>
+      )}
       {deleteTarget && createPortal(
         <div className="staff-delete-backdrop" onClick={event => {if(event.target === event.currentTarget && !deleting) setDeleteTarget(null)}}>
           <form className="staff-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-staff-title" aria-describedby="delete-staff-description" aria-busy={deleting} onSubmit={confirmDelete} onKeyDown={event => {
@@ -470,6 +643,7 @@ export default function Users() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-staff-title"
+            onKeyDown={(e) => { if (e.key === "Escape") setShow(false); }}
             onSubmit={create}
           >
             <button
@@ -525,6 +699,7 @@ export default function Users() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="staff-access-title"
+            onKeyDown={(e) => { if (e.key === "Escape") setEditingStaff(null); }}
             onSubmit={savePermissions}
           >
             <button

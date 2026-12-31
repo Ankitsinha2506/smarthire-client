@@ -43,9 +43,38 @@ function PermissionGuard({ children, permission }) {
     );
   return children;
 }
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="center" style={{ flexDirection: "column", gap: 12, padding: 24, textAlign: "center" }}>
+          <h2>Something went wrong</h2>
+          <p>Please reload the page to continue using SmartHire.</p>
+          <button type="button" className="primary" onClick={() => window.location.reload()}>
+            Reload workspace
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [user, setUser] = useState(null),
     [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener("auth:expired", onExpired);
+    return () => window.removeEventListener("auth:expired", onExpired);
+  }, []);
   useEffect(() => {
     localStorage.getItem("token")
       ? api("/auth/me")
@@ -65,6 +94,7 @@ export default function App() {
   };
   return (
     <Auth.Provider value={{ user, setUser, loading, logout }}>
+      <AppErrorBoundary>
       <Suspense fallback={<div className="center"><span className="loader" /></div>}><Routes>
         <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
         <Route
@@ -123,7 +153,15 @@ export default function App() {
             path="users"
             element={
               <Guard roles={["admin"]}>
-                <Users />
+                <Users section="candidates" />
+              </Guard>
+            }
+          />
+          <Route
+            path="staff"
+            element={
+              <Guard roles={["admin"]}>
+                <Users section="staff" />
               </Guard>
             }
           />
@@ -147,6 +185,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" />} />
       </Routes></Suspense>
+      </AppErrorBoundary>
     </Auth.Provider>
   );
 }

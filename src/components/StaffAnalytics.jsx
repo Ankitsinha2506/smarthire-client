@@ -8,6 +8,7 @@ import {getDateRange} from '../dateRanges';
 import InterviewCalendar from './InterviewCalendar';
 import TomorrowSchedule from './TomorrowSchedule';
 import TodaySchedule from './TodaySchedule';
+import PendingSupportRequests from './PendingSupportRequests';
 import {dashboardGreeting} from '../greeting';
 
 const assignedTo=(item,userId)=>item.assignedStaff?.some(person=>String(person._id||person)===String(userId));
@@ -43,6 +44,7 @@ export default function StaffAnalytics({user}){
 
   return <div className={loading?'staff-analytics bi-loading':'staff-analytics'}>
     <section className="staff-hero"><div><div className="bi-meta staff-meta"><span className="eyebrow">{greeting.date} · STAFF WORKSPACE</span><span className="bi-live-clock staff-hero-clock" title="Live clock"><Clock3 size={13}/>{now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</span></div><h1>{greeting.title}</h1><p>{greeting.message}</p></div><div className="staff-hero-badge"><Sparkles/><span><small>Today’s focus</small><strong>{todayWork.length?`${todayWork.length} candidate${todayWork.length===1?'':'s'} need your support`:'You are all caught up'}</strong></span></div></section>
+    <PendingSupportRequests/>
     <DateRangeFilter value={period} onChange={setPeriod}/> 
     <section className="staff-kpis">{cards.map(([label,value,Icon,tone])=><article className={`bi-kpi ${tone}`} key={label}><div><span>{label}</span><strong>{value??'—'}</strong></div><i><Icon/></i></article>)}</section>
     <section className="staff-today panel"><div className="panelhead"><div><span className="eyebrow">TODAY’S SUPPORT</span><h3>People counting on you today</h3><p>{todayWork.length} assigned candidate{todayWork.length===1?'':'s'} across {todayTechnologies.size} technolog{todayTechnologies.size===1?'y':'ies'}</p></div><CalendarCheck2/></div><div className="staff-today-list">{todayWork.length?todayWork.map(item=><article key={item._id}><div className="avatar support-avatar">{item.candidateName.slice(0,2).toUpperCase()}</div><div><strong>{item.candidateName}</strong><small>{item.candidateEmail||'Email not available'}</small></div><div className="today-interview-detail"><strong>{item.technology||'Technology not specified'}</strong><small>{item.companyName||'Company not specified'}</small></div><div className="today-interview-detail"><strong>{item.hrName||'HR not specified'}</strong><small>{item.hrMobile||item.hrEmail||'Contact not available'}</small></div><time>{item.interviewTime||'Time pending'}</time><span className={`status ${item.status.toLowerCase().replace(' ','-')}`}>{item.status}</span></article>):<div className="staff-today-empty"><Sparkles/><strong>No support interviews today</strong><span>Your newly assigned candidates will appear here.</span></div>}</div></section>

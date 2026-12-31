@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 288 288" role="img" aria-label="SmartHire logo">
+  <defs>
+    <!-- Glossy Orange Gradient (Left Arc + Left N Bar) -->
+    <linearGradient id="shOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFBE73"/>
+      <stop offset="40%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+
+    <!-- Glossy Royal Indigo-Blue Gradient (Right Arc + Right N Bar) -->
+    <linearGradient id="shBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="45%" stop-color="#3B37A3"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+
+    <!-- Subtle Specular Glass Highlight -->
+    <linearGradient id="shSheen" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft Dual-Mode Shadow (readable on both light and dark surfaces) -->
+    <filter id="shShadow" x="-14%" y="-14%" width="128%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shShadow)">
+    <!-- LEFT HALF: Glossy Orange Outer Arc -->
+    <path
+      d="M 148 16
+         A 112 112 0 0 0 116 238
+         L 116 218
+         A 92 92 0 0 1 148 34
+         Z"
+      fill="url(#shOrange)"
+    />
+
+    <!-- LEFT HALF: Glossy Orange Vertical & Down-Right Angled N Stroke -->
+    <path
+      d="M 76 54
+         L 148 118
+         L 148 148
+         L 96 102
+         L 96 235
+         L 76 226
+         Z"
+      fill="url(#shOrange)"
+    />
+
+    <!-- RIGHT HALF: Glossy Indigo-Blue Outer Arc -->
+    <path
+      d="M 108 240
+         A 112 112 0 0 0 140 18
+         L 140 38
+         A 92 92 0 0 1 108 222
+         Z"
+      fill="url(#shBlue)"
+    />
+
+    <!-- RIGHT HALF: Glossy Indigo-Blue Vertical & Up-Left Angled N Stroke -->
+    <path
+      d="M 180 202
+         L 108 138
+         L 108 108
+         L 160 154
+         L 160 21
+         L 180 30
+         Z"
+      fill="url(#shBlue)"
+    />
+
+    <!-- Glossy Top-Left Specular Glass Highlight -->
+    <path
+      d="M 145 20
+         A 106 106 0 0 0 42 94
+         A 98 98 0 0 1 145 30
+         Z"
+      fill="url(#shSheen)"
+    />
+    <path
+      d="M 79 59
+         L 144 117
+         L 144 128
+         L 87 77
+         L 87 195
+         L 79 190
+         Z"
+      fill="url(#shSheen)"
+    />
+    <!-- Subtle Right-Side Edge Gloss -->
+    <path
+      d="M 176 34
+         L 176 170
+         L 168 163
+         L 168 30
+         Z"
+      fill="url(#shSheen)"
+    />
+  </g>
+</svg>

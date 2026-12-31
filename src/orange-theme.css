@@ -1,0 +1,615 @@
+/* ==========================================================================
+   SmartHire — Premium Orange & White Glossy Light Theme
+   Presentation layer only. Loaded last in main.jsx.
+   Dark mode ([data-theme="dark"]) is preserved untouched.
+   ========================================================================== */
+
+:root:not([data-theme="dark"]) {
+  /* Core Orange & White Design Tokens */
+  --orange-primary: #F97316;
+  --orange-hover: #EA580C;
+  --orange-glossy: #FF9F43;
+  --orange-soft: #FFEDD5;
+  --orange-border: #FED7AA;
+  --orange-deep: #C2410C;
+  --orange-gradient: linear-gradient(135deg, #FF9F43 0%, #F97316 50%, #EA580C 100%);
+  --orange-gradient-hover: linear-gradient(135deg, #FFAD5C 0%, #EA580C 55%, #C2410C 100%);
+  --orange-shadow: 0 10px 26px -8px rgba(249, 115, 22, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --orange-shadow-sm: 0 6px 16px -6px rgba(249, 115, 22, 0.28);
+
+  /* Global App Surfaces & Typography Tokens */
+  --bg: #FFF7ED;
+  --bg-secondary: #F8FAFC;
+  --white: #FFFFFF;
+  --card: rgba(255, 255, 255, 0.90);
+  --soft: #FFF7ED;
+  --ink: #1F2937;
+  --muted: #64748B;
+  --line: #FED7AA;
+  --surface-border: rgba(249, 115, 22, 0.14);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-soft: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(254, 215, 170, 0.78);
+
+  /* Remap legacy accent token so existing rules inherit orange automatically */
+  --purple: #F97316;
+  --purple-2: #FF9F43;
+  --cyan: #EA580C;
+  --deep: #FFFFFF;
+
+  /* Semantic Status Colors */
+  --success: #16A34A;
+  --warning: #D97706;
+  --error: #DC2626;
+  --info: #2563EB;
+
+  /* Soft Orange-Tinted Shadows */
+  --shadow: 0 14px 36px -12px rgba(194, 65, 12, 0.10), 0 2px 8px rgba(31, 41, 55, 0.04);
+  --shadow-hover: 0 20px 44px -12px rgba(234, 88, 12, 0.16), 0 6px 16px rgba(31, 41, 55, 0.06);
+}
+
+/* ---------- 1. App Background & Subtle Ambient Highlights ---------- */
+:root:not([data-theme="dark"]) html,
+:root:not([data-theme="dark"]) body {
+  background-color: #FFF7ED;
+  color: #1F2937;
+}
+:root:not([data-theme="dark"]) body {
+  background-image:
+    radial-gradient(circle at 6% 4%, rgba(255, 159, 67, 0.20), transparent 30%),
+    radial-gradient(circle at 94% 10%, rgba(249, 115, 22, 0.13), transparent 28%),
+    radial-gradient(circle at 65% 96%, rgba(254, 215, 170, 0.35), transparent 34%),
+    linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 52%, #FFF7ED 100%);
+  background-attachment: fixed;
+}
+:root:not([data-theme="dark"]) ::selection {
+  background: #FFEDD5;
+  color: #9A3412;
+}
+:root:not([data-theme="dark"]) *:focus-visible {
+  outline-color: rgba(249, 115, 22, 0.45);
+}
+
+/* ---------- 2. Clean White Glossy Sidebar ---------- */
+:root:not([data-theme="dark"]) .sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 247, 237, 0.92) 100%);
+  border: 1px solid #FED7AA;
+  color: #1F2937;
+  box-shadow: 0 18px 46px -16px rgba(194, 65, 12, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+/* Fix logo clipping & align cleanly with SmartHire wordmark */
+.brand-symbol {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  flex: 0 0 44px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.brand-symbol::before,
+.brand-symbol::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  filter: none !important;
+}
+.brand-symbol img {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  width: 40px !important;
+  height: 40px !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: none !important;
+  background: transparent !important;
+}
+
+.brand-word {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  line-height: 1.05 !important;
+}
+.brand-title {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.brand-sub {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  text-transform: none;
+  line-height: 1;
+}
+.login-brand-stack {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+.login-brand-stack strong {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.login-brand-stack small {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+.logo-light img,
+.mobile-logo img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.sidebar-collapsed .brand-sub {
+  display: none !important;
+}
+
+:root:not([data-theme="dark"]) .brand-word,
+:root:not([data-theme="dark"]) .brand-word .brand-title > span,
+:root:not([data-theme="dark"]) .brand {
+  color: #312E81 !important;
+}
+:root:not([data-theme="dark"]) .brand-word b,
+:root:not([data-theme="dark"]) .brand > span:last-of-type span {
+  color: #EA580C !important;
+}
+:root:not([data-theme="dark"]) .sidebar nav a {
+  color: #475569;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+:root:not([data-theme="dark"]) .sidebar nav a svg {
+  color: #64748B;
+}
+:root:not([data-theme="dark"]) .sidebar nav a:hover {
+  background: #FFEDD5;
+  border-color: #FED7AA;
+  color: #C2410C;
+  transform: translateX(3px);
+}
+:root:not([data-theme="dark"]) .sidebar nav a:hover svg {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .sidebar nav a.active {
+  background: var(--orange-gradient);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: var(--orange-shadow);
+}
+:root:not([data-theme="dark"]) .sidebar nav a.active svg {
+  color: #FFFFFF;
+}
+:root:not([data-theme="dark"]) .profile {
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color: #1F2937;
+}
+:root:not([data-theme="dark"]) .profile strong {
+  color: #1F2937;
+}
+:root:not([data-theme="dark"]) .profile small {
+  color: #EA580C;
+  font-weight: 600;
+}
+:root:not([data-theme="dark"]) .profile button,
+:root:not([data-theme="dark"]) .mobile-close {
+  color: #64748B;
+}
+:root:not([data-theme="dark"]) .profile button:hover,
+:root:not([data-theme="dark"]) .mobile-close:hover {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .collapse-toggle {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+  color: #64748B;
+}
+:root:not([data-theme="dark"]) .collapse-toggle:hover {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+
+/* ---------- 3. Frosted White Topbar / Header ---------- */
+:root:not([data-theme="dark"]) .topbar {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #FED7AA;
+  box-shadow: 0 10px 28px -12px rgba(194, 65, 12, 0.12), inset 0 1px 0 #FFFFFF;
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+:root:not([data-theme="dark"]) .topbar h2 { color: #1F2937; }
+:root:not([data-theme="dark"]) .topbar p { color: #64748B; }
+:root:not([data-theme="dark"]) .theme-toggle {
+  background: #FFFFFF;
+  border: 1px solid #FED7AA;
+  color: #EA580C;
+  box-shadow: 0 4px 12px -4px rgba(249, 115, 22, 0.14);
+}
+:root:not([data-theme="dark"]) .theme-toggle:hover {
+  background: #FFEDD5;
+  border-color: #F97316;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .menu { color: #1F2937; }
+
+/* ---------- 4. Headings & Eyebrow ---------- */
+:root:not([data-theme="dark"]) .eyebrow {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .welcome h1,
+:root:not([data-theme="dark"]) .pagehead h1,
+:root:not([data-theme="dark"]) .bi-title h1,
+:root:not([data-theme="dark"]) .staff-hero h1 {
+  background: linear-gradient(115deg, #1E1B4B 28%, #3B37A3 62%, #EA580C 108%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root:not([data-theme="dark"]) .bi-live-clock {
+  background: #FFEDD5;
+  border-color: #FED7AA;
+  color: #C2410C;
+}
+
+/* ---------- 5. Glossy Orange Buttons ---------- */
+:root:not([data-theme="dark"]) .primary {
+  background: var(--orange-gradient);
+  color: #FFFFFF;
+  border: 0;
+  box-shadow: var(--orange-shadow);
+}
+:root:not([data-theme="dark"]) .primary:hover:not(:disabled) {
+  background: var(--orange-gradient-hover);
+  box-shadow: 0 14px 30px -8px rgba(234, 88, 12, 0.42);
+  transform: translateY(-2px);
+}
+:root:not([data-theme="dark"]) .primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+:root:not([data-theme="dark"]) .secondary {
+  background: #FFFFFF;
+  color: #C2410C;
+  border: 1.5px solid #FED7AA;
+  box-shadow: 0 4px 12px -6px rgba(194, 65, 12, 0.14);
+}
+:root:not([data-theme="dark"]) .secondary:hover:not(:disabled) {
+  background: #FFEDD5;
+  border-color: #F97316;
+  color: #9A3412;
+}
+:root:not([data-theme="dark"]) .ghostbtn {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .ghostbtn:hover {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+
+/* ---------- 6. Cards, Panels, KPI Cards ---------- */
+:root:not([data-theme="dark"]) .panel,
+:root:not([data-theme="dark"]) .formsection,
+:root:not([data-theme="dark"]) .stat,
+:root:not([data-theme="dark"]) .bi-kpi,
+:root:not([data-theme="dark"]) .bi-card,
+:root:not([data-theme="dark"]) .insight-card,
+:root:not([data-theme="dark"]) .attention-card,
+:root:not([data-theme="dark"]) .calendar-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(255, 252, 248, 0.90));
+  border: 1px solid #FED7AA;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+:root:not([data-theme="dark"]) .bi-kpi:hover,
+:root:not([data-theme="dark"]) .stat:hover {
+  border-color: #FB923C;
+  box-shadow: var(--shadow-hover);
+}
+:root:not([data-theme="dark"]) .bi-kpi i,
+:root:not([data-theme="dark"]) .stat .icon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 14px -4px rgba(249, 115, 22, 0.25);
+}
+:root:not([data-theme="dark"]) .bi-kpi.violet i,
+:root:not([data-theme="dark"]) .stat .icon.purple {
+  background: var(--orange-gradient);
+  color: #FFFFFF;
+}
+:root:not([data-theme="dark"]) .bi-kpi.amber i,
+:root:not([data-theme="dark"]) .stat .icon.amber {
+  background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 55%, #D97706 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 18px -6px rgba(217, 119, 6, 0.45) !important;
+}
+:root:not([data-theme="dark"]) .bi-kpi.amber i svg,
+:root:not([data-theme="dark"]) .bi-kpi.violet i svg,
+:root:not([data-theme="dark"]) .stat .icon svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+:root:not([data-theme="dark"]) .glossy::before {
+  background: linear-gradient(110deg, rgba(255, 159, 67, 0.14), transparent 48%);
+}
+:root:not([data-theme="dark"]) .avatar,
+:root:not([data-theme="dark"]) .person > span {
+  background: var(--orange-gradient);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(249, 115, 22, 0.30);
+}
+:root:not([data-theme="dark"]) .avatar.soft {
+  background: #FFEDD5;
+  color: #C2410C;
+  box-shadow: none;
+}
+
+/* ---------- 7. Role Badges & Status Chips (WCAG AA) ---------- */
+:root:not([data-theme="dark"]) .role.admin { background: #FFEDD5; color: #C2410C; border: 1px solid #FED7AA; }
+:root:not([data-theme="dark"]) .role.staff { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+:root:not([data-theme="dark"]) .role.user { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; }
+
+:root:not([data-theme="dark"]) .status.scheduled { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+:root:not([data-theme="dark"]) .status.in-progress { background: #FFEDD5; color: #B45309; border-color: #FED7AA; }
+:root:not([data-theme="dark"]) .status.selected,
+:root:not([data-theme="dark"]) .status.placed { background: #DCFCE7; color: #15803D; border-color: #BBF7D0; }
+:root:not([data-theme="dark"]) .status.rejected { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+:root:not([data-theme="dark"]) .status.on-hold { background: #F1F5F9; color: #475569; border-color: #CBD5E1; }
+
+:root:not([data-theme="dark"]) .countpill.total { background: #FFEDD5; color: #C2410C; }
+:root:not([data-theme="dark"]) .countpill.progress { background: #FEF3C7; color: #B45309; }
+:root:not([data-theme="dark"]) .countpill.success { background: #DCFCE7; color: #15803D; }
+
+/* ---------- 8. Date Range Filter, Tabs & Toggles ---------- */
+:root:not([data-theme="dark"]) .period-selector {
+  background: #FFFFFF;
+  border: 1px solid #FED7AA;
+  box-shadow: 0 4px 14px -6px rgba(194, 65, 12, 0.12);
+}
+:root:not([data-theme="dark"]) .period-selector button {
+  color: #475569;
+}
+:root:not([data-theme="dark"]) .period-selector button:hover {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .period-selector button[aria-pressed="true"] {
+  background: var(--orange-gradient);
+  color: #FFFFFF;
+  box-shadow: var(--orange-shadow-sm);
+}
+:root:not([data-theme="dark"]) .toggle input:checked + i {
+  background: var(--orange-gradient);
+}
+
+/* ---------- 9. Forms, Inputs & Modals ---------- */
+:root:not([data-theme="dark"]) input:not([type="checkbox"]):not([type="radio"]):focus,
+:root:not([data-theme="dark"]) select:focus,
+:root:not([data-theme="dark"]) textarea:focus {
+  border-color: #F97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+}
+:root:not([data-theme="dark"]) .filters select,
+:root:not([data-theme="dark"]) .filters input,
+:root:not([data-theme="dark"]) .datefilter {
+  background: #FFFFFF;
+  border-color: #FED7AA;
+  color: #1F2937;
+}
+:root:not([data-theme="dark"]) .modal {
+  background: linear-gradient(160deg, #FFFFFF, #FFFBF7);
+  border: 1px solid #FED7AA;
+  box-shadow: 0 28px 70px -16px rgba(154, 52, 18, 0.22);
+}
+:root:not([data-theme="dark"]) .modalclose:hover {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .permission-button {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .permission-button:hover {
+  background: #FFEDD5;
+  border-color: #F97316;
+}
+
+/* ---------- 10. Tables & Data Grids ---------- */
+:root:not([data-theme="dark"]) table th {
+  background: #F4F5FB;
+  color: #312E81;
+  border-color: #E0E7FF;
+}
+:root:not([data-theme="dark"]) tbody tr:nth-child(even) {
+  background: rgba(238, 242, 255, 0.35);
+}
+:root:not([data-theme="dark"]) tbody tr:hover {
+  background: #FFEDD5 !important;
+}
+:root:not([data-theme="dark"]) td {
+  border-bottom-color: rgba(254, 215, 170, 0.55);
+  color: #334155;
+}
+:root:not([data-theme="dark"]) .contactlink {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .tablewrap {
+  scrollbar-color: rgba(249, 115, 22, 0.40) transparent;
+}
+:root:not([data-theme="dark"]) .tablewrap::-webkit-scrollbar-thumb {
+  background: rgba(249, 115, 22, 0.35);
+}
+:root:not([data-theme="dark"]) .pagination button:hover:not(:disabled) {
+  background: #FFEDD5;
+  border-color: #F97316;
+  color: #C2410C;
+}
+
+/* ---------- 11. Progress Bars & Staff Analytics Bars ---------- */
+:root:not([data-theme="dark"]) .bars b,
+:root:not([data-theme="dark"]) .staffbars i b,
+:root:not([data-theme="dark"]) .domain-row i b {
+  background: linear-gradient(90deg, #FF9F43, #F97316, #EA580C);
+}
+:root:not([data-theme="dark"]) .staffbars > div > span {
+  color: #EA580C;
+}
+:root:not([data-theme="dark"]) .today-schedule-list time,
+:root:not([data-theme="dark"]) .schedule-phone {
+  color: #EA580C;
+}
+
+/* ---------- 12. Login Page (Warm Orange & White Glossy) ---------- */
+:root:not([data-theme="dark"]) .auth {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255, 159, 67, 0.24), transparent 32%),
+    radial-gradient(circle at 86% 88%, rgba(249, 115, 22, 0.16), transparent 30%),
+    #FFF7ED;
+}
+:root:not([data-theme="dark"]) .auth-art {
+  background: linear-gradient(145deg, #EA580C 0%, #F97316 52%, #FF9F43 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 26px 64px -18px rgba(194, 65, 12, 0.42);
+}
+:root:not([data-theme="dark"]) .auth-copy h1 em {
+  color: #FFF7ED;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+  text-underline-offset: 6px;
+}
+:root:not([data-theme="dark"]) .auth-copy > p,
+:root:not([data-theme="dark"]) .auth-points span {
+  color: rgba(255, 255, 255, 0.92);
+}
+:root:not([data-theme="dark"]) .auth-points svg {
+  color: #FFF7ED;
+}
+:root:not([data-theme="dark"]) .orb {
+  background: rgba(255, 255, 255, 0.14);
+}
+:root:not([data-theme="dark"]) .auth-form form {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #FED7AA;
+  box-shadow: 0 24px 60px -18px rgba(194, 65, 12, 0.16);
+}
+:root:not([data-theme="dark"]) .switch button,
+:root:not([data-theme="dark"]) .forgot-link,
+:root:not([data-theme="dark"]) .auth-back {
+  color: #EA580C;
+}
+
+/* ---------- 13. Newly Redesigned Pages (Orange Harmonization) ---------- */
+:root:not([data-theme="dark"]) .users-tab.active,
+:root:not([data-theme="dark"]) .iw-step.current .iw-step-num {
+  background: var(--orange-gradient);
+  color: #FFFFFF;
+  box-shadow: var(--orange-shadow-sm);
+}
+:root:not([data-theme="dark"]) .users-tab:hover,
+:root:not([data-theme="dark"]) .iw-step:hover {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .users-filter-pill.active,
+:root:not([data-theme="dark"]) .audit-pill.active {
+  background: var(--orange-gradient);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+:root:not([data-theme="dark"]) .users-filter-pill:hover,
+:root:not([data-theme="dark"]) .audit-pill:hover {
+  border-color: #F97316;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .users-search:focus-within,
+:root:not([data-theme="dark"]) .audit-search:focus-within,
+:root:not([data-theme="dark"]) .cp-form .pwd-wrap:focus-within,
+:root:not([data-theme="dark"]) .iw-field input:focus,
+:root:not([data-theme="dark"]) .iw-field select:focus {
+  border-color: #F97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+}
+:root:not([data-theme="dark"]) .cp-icon,
+:root:not([data-theme="dark"]) .cp-avatar,
+:root:not([data-theme="dark"]) .iw-section-icon {
+  background: var(--orange-gradient);
+  box-shadow: var(--orange-shadow-sm);
+}
+:root:not([data-theme="dark"]) .cp-account {
+  background: linear-gradient(135deg, #FFEDD5, #FFF7ED);
+  border-color: #FED7AA;
+}
+:root:not([data-theme="dark"]) .cp-note {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+}
+:root:not([data-theme="dark"]) .cp-note svg { color: #EA580C; }
+:root:not([data-theme="dark"]) .iw-step.current {
+  border-color: #F97316;
+  box-shadow: 0 6px 16px -8px rgba(249, 115, 22, 0.35);
+}
+:root:not([data-theme="dark"]) .iw-step-pill,
+:root:not([data-theme="dark"]) .iw-lock-note {
+  color: #C2410C;
+  background: #FFEDD5;
+  border-color: #FED7AA;
+}
+:root:not([data-theme="dark"]) .iw-round.checked {
+  border-color: #F97316;
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .iw-round.checked .iw-radio-dot { border-color: #F97316; }
+:root:not([data-theme="dark"]) .iw-round.checked .iw-radio-dot::after { background: #F97316; }
+:root:not([data-theme="dark"]) .iw-custom-round {
+  border-color: #FB923C;
+  background: #FFF7ED;
+}
+:root:not([data-theme="dark"]) .audit-stat i.all,
+:root:not([data-theme="dark"]) .audit-icon.update,
+:root:not([data-theme="dark"]) .audit-action-tag.update,
+:root:not([data-theme="dark"]) .q-stat i.violet {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .audit-row:hover {
+  border-color: #F97316;
+}
+:root:not([data-theme="dark"]) .question-bank .question-import-note {
+  background: #FFF7ED;
+  border-color: #FED7AA;
+}
+:root:not([data-theme="dark"]) .question-bank .interview-question-card.no-questions .q-avatar {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+:root:not([data-theme="dark"]) .question-bank .interview-question-card:hover {
+  border-color: #FB923C !important;
+  box-shadow: 0 12px 26px -12px rgba(249, 115, 22, 0.22) !important;
+}
+:root:not([data-theme="dark"]) .question-search-panel {
+  --field-border: #FED7AA;
+  --filter-ink: #1F2937;
+  background: linear-gradient(115deg, #FFF7ED, #FFFFFF);
+}
+:root:not([data-theme="dark"]) .question-input-shell:focus-within {
+  border-color: #F97316;
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+}

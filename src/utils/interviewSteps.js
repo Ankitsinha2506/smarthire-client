@@ -1,4 +1,4 @@
-export const interviewSteps = ['Candidate information', 'Schedule & rounds', 'Company & HR', 'Outcome & documents'];
+export const interviewSteps = ['Candidate information', 'Schedule & rounds', 'Company & HR'];
 export function validateInterviewStep(data, step, today) {
   const name = value => /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/.test(String(value || '').trim());
   const mobile = value => /^\d{10}$/.test(value || '');

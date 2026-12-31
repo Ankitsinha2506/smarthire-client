@@ -7,6 +7,7 @@ import {
   FilePlus2,
   BookOpen,
   Users,
+  UserCog,
   History,
   LogOut,
   Menu,
@@ -69,18 +70,21 @@ export default function Layout() {
     ...(user.role !== "admin" && has("createInterview")
       ? [["/interviews/new", FilePlus2, "Book Your Slot"]]
       : []),
-    ...(["admin", "staff"].includes(user.role) ? [["/booking-requests", CalendarDays, user.role === "admin" ? "Booking approvals" : "My requests"]] : []),
+    ...(user.role === "admin"
+      ? [
+          ["/users", Users, "Candidates"],
+          ["/staff", UserCog, "Staff & admins"],
+        ]
+      : []),
     ...(user.role !== "user" && has("googleSheet")
       ? [["/google-sheet", Sheet, "Google responses"]]
       : []),
+    ...(["admin", "staff"].includes(user.role) ? [["/booking-requests", CalendarDays, user.role === "admin" ? "Booking approvals" : "My requests"]] : []),
+    ...(user.role === "admin"
+      ? [["/audit", History, "Activity log"]]
+      : []),
     ...(["admin", "staff", "user"].includes(user.role)
       ? [["/change-password", KeyRound, "Change password"]]
-      : []),
-    ...(user.role === "admin"
-      ? [
-          ["/users", Users, "Users & staff"],
-          ["/audit", History, "Activity log"],
-        ]
       : []),
   ];
   return (
@@ -95,9 +99,12 @@ export default function Layout() {
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             <span className="brand-symbol" aria-hidden="true">
-              <img src="/smarthire-full.png" alt="" />
+              <img src="/smarthire-logo-glossy.svg" alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </span>
-            <span className="brand-word"><span>Smart</span><b>Hire</b></span>
+            <span className="brand-word">
+              <span className="brand-title"><span>Smart</span><b>Hire</b></span>
+              <small className="brand-sub">by Nexus CTC</small>
+            </span>
           </button>
           <button className="mobile-close" onClick={() => setOpen(false)} aria-label="Close navigation">
             <X />
@@ -123,7 +130,7 @@ export default function Layout() {
             <strong>{user.name}</strong>
             <small>{user.role}</small>
           </div>
-          <button title="Sign out" onClick={logout}>
+          <button title="Sign out" aria-label="Sign out" onClick={logout}>
             <LogOut size={18} />
           </button>
         </div>
@@ -154,6 +161,7 @@ export default function Layout() {
             <button
               className="theme-toggle"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              aria-label={`Use ${theme === "dark" ? "light" : "dark"} mode`}
               title={`Use ${theme === "dark" ? "light" : "dark"} mode`}
             >
               {theme === "dark" ? <Sun /> : <Moon />}
