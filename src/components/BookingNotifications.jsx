@@ -38,7 +38,7 @@ export default function BookingNotifications({role, userId}) {
     incoming.forEach(item => seenSupport.current.add(item._id));
     if(incoming.length) setSupportPopup(incoming[0]);
   }, [interviews]);
-  const count = data.count + interviews.count;
+  const count = interviews.count;
   useRefreshEffect(() => {
     let controller;
     const load = () => {
@@ -49,7 +49,7 @@ export default function BookingNotifications({role, userId}) {
       api('/booking-requests/notifications', {signal}).then(result => {if (!signal.aborted) {syncWorkspace('bookings', result); setData(result); setError('')}}).catch(error => {if (!signal.aborted && error.name !== 'AbortError') setError('Notifications could not be refreshed.')});
     };
     load();
-    const interval = setInterval(load, 10000);
+    const interval = setInterval(load, 60000);
     window.addEventListener('booking-requests-updated', load);
     window.addEventListener('focus', load);
     document.addEventListener('visibilitychange', load);
@@ -61,6 +61,16 @@ export default function BookingNotifications({role, userId}) {
     document.addEventListener('pointerdown', close); document.addEventListener('keydown', escape);
     return () => {document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape)};
   }, []);
+  async function markAllRead() {
+    setReading(true);
+    try {
+      await api('/interview-notifications/read-all', {method: 'PATCH'});
+      setInterviews({count: 0, items: []});
+      setEntryAlert('');
+      setInterviewError('');
+    } catch {setInterviewError('Could not mark all notifications as read. Please retry.')}
+    finally {setReading(false); refreshBookingNotifications()}
+  }
   async function markRead(items) {
     setReading(true);
     try {
@@ -72,12 +82,27 @@ export default function BookingNotifications({role, userId}) {
     } catch {setInterviewError('Could not mark notifications as read. Please retry.')}
     finally {setReading(false); refreshBookingNotifications()}
   }
+  function toggleNotifications() {
+    setOpen(value => {
+      const next = !value;
+      if (next && interviews.count > 0) {
+        api('/interview-notifications/read-all', {method: 'PATCH'})
+          .then(() => {
+            setInterviews(current => ({...current, count: 0}));
+            setEntryAlert('');
+            setInterviewError('');
+          })
+          .catch(() => setInterviewError('Could not mark notifications as read. Please retry.'));
+      }
+      return next;
+    });
+  }
   return <div className="booking-notifications" ref={root}>
-    {entryAlert && !supportPopup && <div className="support-popup" role="alert"><strong>{entryAlert}</strong><button className="secondary" onClick={() => {setOpen(true); setEntryAlert('')}}>View notifications</button><button className="secondary" onClick={() => setEntryAlert('')}>Dismiss</button></div>}
-    <>{supportPopup && <div className="support-popup" role="alert"><strong>{supportPopup.kind === 'reminder' ? 'Interview reminder' : 'Support assigned'}: {supportPopup.candidateName}</strong><p>Please be available 10 minutes before {formatInterviewTime(supportPopup.interviewTime)} IST.</p><p>Contact: {supportPopup.candidateMobile || 'Not provided'}</p><button className="secondary" onClick={() => {setOpen(true); setSupportPopup(null)}}>View details</button><button className="secondary" onClick={() => setSupportPopup(null)}>Dismiss</button></div>}</>
-    <button className="theme-toggle booking-bell" aria-label={`Notifications: ${count} pending or unread`} aria-expanded={open} onClick={() => setOpen(value => !value)}><Bell size={19}/>{count > 0 && <b>{count > 99 ? '99+' : count}</b>}</button>
-    {open && <div className="booking-notification-panel"><header><strong>Notifications</strong><span aria-live="polite">{count} pending / unread</span></header><BrowserAlerts/>
-      <div className="notification-section-heading"><strong>Interviews & support · {interviews.count}</strong>{interviews.items.length > 0 && <button disabled={reading} onClick={() => markRead(interviews.items)}>{reading ? 'Saving…' : 'Mark displayed as read'}</button>}</div>
+    {entryAlert && !supportPopup && <div className="support-popup" role="alert"><strong>{entryAlert}</strong><button className="secondary" onClick={() => {toggleNotifications(); setEntryAlert('')}}>View notifications</button><button className="secondary" onClick={() => setEntryAlert('')}>Dismiss</button></div>}
+    <>{supportPopup && <div className="support-popup" role="alert"><strong>{supportPopup.kind === 'reminder' ? 'Interview reminder' : 'Support assigned'}: {supportPopup.candidateName}</strong><p>Please be available 10 minutes before {formatInterviewTime(supportPopup.interviewTime)} IST.</p><p>Contact: {supportPopup.candidateMobile || 'Not provided'}</p><button className="secondary" onClick={() => {toggleNotifications(); setSupportPopup(null)}}>View details</button><button className="secondary" onClick={() => setSupportPopup(null)}>Dismiss</button></div>}</>
+    <button className="theme-toggle booking-bell" aria-label={`Notifications: ${count} pending or unread`} aria-expanded={open} onClick={toggleNotifications}><Bell size={19}/>{count > 0 && <b>{count > 99 ? '99+' : count}</b>}</button>
+    {open && <div className="booking-notification-panel"><header><strong>Notifications</strong><span aria-live="polite">{count} unread</span></header><BrowserAlerts/>
+      <div className="notification-section-heading"><strong>Interviews & support · {interviews.items.length}</strong>{interviews.count > 0 && <button disabled={reading} onClick={markAllRead}>{reading ? 'Saving…' : 'Mark all read'}</button>}</div>
       {interviewError && <p role="alert">{interviewError}</p>}
       <div className="interview-notification-list">
         {interviews.items.length ? interviews.items.map(item => <div className="interview-notification-item" key={`${item.source}-${item._id}`}>
@@ -86,16 +111,8 @@ export default function BookingNotifications({role, userId}) {
           {item.source === 'support' && <><small>Be available 10 minutes early · IST</small><small>Contact: {item.candidateMobile || 'Not provided'}</small></>}
           <small className="notification-technology">{item.technology || 'Technology not provided'}</small>
           <small>{item.companyName}{item.source === 'google-sheet' ? ' · Google Form' : ''}</small></div>
-          <button disabled={reading} title="Mark as read" aria-label={`Mark notification for ${item.candidateName} as read`} onClick={() => markRead([item])}><CheckCircle2 size={17}/></button>
         </div>) : <p>No new interviews.</p>}
       </div>
-      <div className="notification-section-heading"><strong>Booking requests</strong><span>{data.count} {role === 'admin' ? 'pending' : 'unread'}</span></div>
-      {error && <p role="alert">{error}</p>}
-      {data.items.length ? data.items.map(item => <Link key={item._id} to={`/booking-requests?entry=${encodeURIComponent(item._id)}`} onClick={() => {setOpen(false); refreshBookingNotifications()}}>
-        {item.status === 'Pending' ? <Clock3 size={19}/> : item.status === 'Approved' ? <CheckCircle2 size={19}/> : <XCircle size={19}/>}
-        <span><strong>{role === 'admin' ? `${item.staff?.name || 'Staff'} requested an interview slot` : `Your interview slot is ${item.status.toLowerCase()} by admin`}</strong><small>{item.details.candidateName} · {formatInterviewDate(item.details.interviewDate)} · {formatInterviewTime(item.details.interviewTime)}</small><small>{item.details.technology}</small></span>
-      </Link>) : <p>No {role === 'admin' ? 'pending requests' : 'unread notifications'}.</p>}
-      <Link className="booking-notification-footer" to="/booking-requests" onClick={() => {setOpen(false); refreshBookingNotifications()}}>View all booking requests</Link>
     </div>}
   </div>;
 }
