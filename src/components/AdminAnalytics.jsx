@@ -10,6 +10,7 @@ import TodaySchedule from './TodaySchedule';
 import PendingSupportRequests from './PendingSupportRequests';
 import {useAuth} from '../App';
 import {dashboardGreeting} from '../greeting';
+import {SkeletonKpis} from './Skeleton';
 
 const colors=['#F97316','#3B37A3','#FF9F43','#4F46E5','#16A34A','#D97706','#6366F1','#DC2626'];
 
@@ -37,7 +38,7 @@ export default function AdminAnalytics(){
   return <div className={loading?'bi-dashboard bi-loading':'bi-dashboard'}>
     <section className="bi-title"><div><div className="bi-meta"><span className="eyebrow">{greeting.date} · ADMIN INTELLIGENCE</span><span className="bi-live-clock" title="Live clock"><Clock3 size={13}/>{now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})}</span></div><h1>{greeting.title}</h1><p>{greeting.message}</p></div><div className="bi-title-actions"><DateRangeFilter value={period} onChange={setPeriod}/> </div></section>
     <PendingSupportRequests/>
-    <section className="bi-kpis executive-kpis">{cards.map(([label,value,Icon,tone])=><article className={`bi-kpi ${tone}`} key={label}><div><span>{label}</span><strong>{value??'—'}</strong></div><i><Icon/></i></article>)}</section>
+    {loading&&!data?<SkeletonKpis count={12}/>:<section className="bi-kpis executive-kpis">{cards.map(([label,value,Icon,tone])=><article className={`bi-kpi ${tone}`} key={label}><div><span>{label}</span><strong>{value??'—'}</strong></div><i><Icon/></i></article>)}</section>}
     <section className="executive-calendar"><ExecutiveSummary data={data}/><InterviewCalendar role="admin" todayScheduleId="today-schedule"/></section>
     <TomorrowSchedule items={tomorrow} showSupport/>
     <section className="bi-grid">
@@ -135,7 +136,7 @@ function TrendChart({data}){
       <span>Avg / day: <strong style={{color:'var(--ink,#1F2937)'}}>{avg}</strong></span>
       {peak&&<span>Peak: <strong style={{color:'var(--ink,#1F2937)'}}>{peak.count}</strong> ({shortDate(peak._id)})</span>}
     </div>
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" onMouseMove={move}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" onMouseMove={move} role="img" aria-label={`Interview trend chart showing ${total} total interviews across ${validData.length} days, average ${avg} per day`}>
       <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F97316" stopOpacity=".34"/><stop offset="1" stopColor="#F97316" stopOpacity="0"/></linearGradient></defs>
       <path className="area" d={`M ${points[0].x} 92 L ${points.map(p=>`${p.x} ${p.y}`).join(' L ')} L ${points.at(-1).x} 92 Z`}/>
       <polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} />

@@ -1,0 +1,176 @@
+/* =====================================================================
+   SmartHire by Nexus CTC — UI UX Pro Max Polish Layer
+   Contrast-safe tokens, tabular numerals, skeletons, focus rings &
+   responsive table scroll polish. Zero functional or layout breakage.
+   ===================================================================== */
+
+/* 1. Prevent floating header from covering anchored or focused elements */
+html {
+  scroll-padding-top: 96px;
+}
+@media (max-width: 768px) {
+  html {
+    scroll-padding-top: 84px;
+  }
+}
+
+/* 2. Crisp WCAG AA light-mode secondary text (>= 4.5:1 contrast) */
+:root:not([data-theme="dark"]) {
+  --muted-aa: #475569;
+}
+:root:not([data-theme="dark"]) .bi-kpi span,
+:root:not([data-theme="dark"]) .eyebrow,
+:root:not([data-theme="dark"]) .pager-summary,
+:root:not([data-theme="dark"]) .tablewrap th,
+:root:not([data-theme="dark"]) .detailgrid small,
+:root:not([data-theme="dark"]) .calendar-card header p,
+:root:not([data-theme="dark"]) .bi-card header p {
+  color: #475569;
+}
+
+/* 3. Tabular numerals across all KPIs, times, phones & counters */
+.bi-kpi strong,
+.pager-total,
+.pager-summary strong,
+.calendar-grid .days button i,
+.interviewtable time,
+.today-schedule time,
+.tomorrow-list time,
+.contactlink,
+.staff-workload strong,
+.users-tab-count,
+.trend-tooltip strong,
+.companybars strong,
+.techlist em {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Global accessible keyboard focus ring */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #F97316;
+  outline-offset: 2px;
+}
+
+/* 5. Smooth horizontal scrolling polish for wide data tables on mobile/tablet */
+.tablewrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+@media (max-width: 900px) {
+  .tablewrap {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(249, 115, 22, 0.35) transparent;
+  }
+  .tablewrap::-webkit-scrollbar {
+    height: 6px;
+  }
+  .tablewrap::-webkit-scrollbar-thumb {
+    background: rgba(249, 115, 22, 0.35);
+    border-radius: 999px;
+  }
+}
+
+/* 6. Reusable Shimmer Skeleton Loaders (Light & Dark Mode) */
+@keyframes sh-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.sh-skeleton {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.14) 25%,
+    rgba(249, 115, 22, 0.12) 50%,
+    rgba(148, 163, 184, 0.14) 75%
+  );
+  background-size: 200% 100%;
+  animation: sh-shimmer 1.5s ease-in-out infinite;
+}
+[data-theme="dark"] .sh-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.10) 25%,
+    rgba(255, 159, 67, 0.14) 50%,
+    rgba(148, 163, 184, 0.10) 75%
+  );
+  background-size: 200% 100%;
+}
+
+.sh-kpi-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 92px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line, rgba(251, 146, 60, 0.18));
+  background: var(--card, rgba(255, 255, 255, 0.85));
+}
+.sh-kpi-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.sh-kpi-label {
+  height: 12px;
+  width: 58%;
+}
+.sh-kpi-value {
+  height: 26px;
+  width: 42%;
+}
+.sh-kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.sh-row-skeleton td {
+  padding: 14px 12px !important;
+}
+.sh-cell-bar {
+  height: 14px;
+  width: 82%;
+}
+.sh-cell-bar.short {
+  width: 48%;
+}
+
+/* 7. Actionable Empty State */
+.sh-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--muted, #475569);
+}
+.sh-empty-state strong {
+  font-size: 14.5px;
+  color: var(--ink, #1F2937);
+}
+.sh-empty-state p {
+  margin: 0;
+  font-size: 13px;
+  max-width: 360px;
+}
+.sh-empty-state button {
+  margin-top: 4px;
+}
+
+/* 8. Respect reduced-motion preference globally */
+@media (prefers-reduced-motion: reduce) {
+  .sh-skeleton {
+    animation: none;
+  }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+}

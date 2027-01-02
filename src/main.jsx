@@ -4,3 +4,4 @@ import './period-filters.css';
 import './orange-theme.css';
 import './liquid-glass-dark.css';
 import './liquid-glass-light.css';
+import './design-polish.css';
