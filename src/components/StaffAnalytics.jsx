@@ -16,27 +16,24 @@ const mergeInterviews=(database,sheet,userId)=>[...database,...sheet.filter(item
 
 export default function StaffAnalytics({user}){
   const [now,setNow]=useState(()=>new Date()),greeting=dashboardGreeting(user,now);
-  const [period,setPeriod]=useState('today'),[stats,setStats]=useState(null),[work,setWork]=useState({total:0,interviews:[]}),[todayWork,setTodayWork]=useState([]),[todaySchedule,setTodaySchedule]=useState([]),[tomorrowSchedule,setTomorrowSchedule]=useState([]),[loading,setLoading]=useState(false);
+  const [period,setPeriod]=useState('all'),[stats,setStats]=useState(null),[work,setWork]=useState({total:0,interviews:[]}),[todayWork,setTodayWork]=useState([]),[todaySchedule,setTodaySchedule]=useState([]),[tomorrowSchedule,setTomorrowSchedule]=useState([]),[loading,setLoading]=useState(false);
   useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(timer)},[]);
   useRefreshEffect(()=>{
     const params=new URLSearchParams(Object.entries(getDateRange(period)).filter(([,value])=>value)),todayParams=new URLSearchParams(getDateRange('today')),tomorrowParams=new URLSearchParams({...getDateRange('tomorrow'),upcoming:'tomorrow'}),sheetEnabled=user.permissions?.googleSheet!==false;
     if(period==='tomorrow')params.set('upcoming','tomorrow');
     setLoading(true);
     Promise.all([
-      api('/interviews/stats?'+params),api('/interviews/staff-workload?'+params),sheetEnabled?api('/google-sheet/normalized?'+params):Promise.resolve({items:[]}),
-      api('/interviews/staff-workload?'+todayParams),api('/interviews?limit=100&'+todayParams),sheetEnabled?api('/google-sheet/normalized?'+todayParams):Promise.resolve({items:[]}),
-      api('/interviews?limit=100&'+tomorrowParams),sheetEnabled?api('/google-sheet/normalized?'+tomorrowParams):Promise.resolve({items:[]})
-    ]).then(([summary,periodDatabase,periodSheet,todayDatabase,allTodayDatabase,todaySheet,allTomorrowDatabase,tomorrowSheet])=>{
-      const assignedSheet=periodSheet.items.filter(item=>assignedTo(item,user.id)),groups=new Map((summary.technology||[]).map(item=>[item._id,item.count]));
-      assignedSheet.forEach(item=>groups.set(item.technology||'Unknown',(groups.get(item.technology||'Unknown')||0)+1));
-      setStats({...summary,total:summary.total+assignedSheet.length,scheduled:summary.scheduled+assignedSheet.filter(item=>item.status==='Scheduled').length,inProgress:summary.inProgress+assignedSheet.filter(item=>item.status==='In Progress').length,selected:summary.selected+assignedSheet.filter(item=>['Selected','Placed'].includes(item.status)).length,technology:[...groups].map(([_id,count])=>({_id,count})).sort((a,b)=>b.count-a.count)});
-      const periodInterviews=mergeInterviews(periodDatabase.interviews,periodSheet.items,user.id);
-      setWork({total:periodInterviews.length,interviews:periodInterviews});
-      setTodayWork(mergeInterviews(todayDatabase.interviews,todaySheet.items,user.id));
-      setTodaySchedule([...allTodayDatabase.items,...todaySheet.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))));
-      setTomorrowSchedule([...allTomorrowDatabase.items,...tomorrowSheet.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))));
+      api('/interviews/stats?'+params),api('/interviews/staff-workload?'+params),
+      api('/interviews/staff-workload?'+todayParams),api('/interviews?limit=100&'+todayParams),
+      api('/interviews?limit=100&'+tomorrowParams)
+    ]).then(([summary,periodDatabase,todayDatabase,allTodayDatabase,allTomorrowDatabase])=>{
+      setStats({...summary,technology:[...(summary.technology||[])].sort((a,b)=>b.count-a.count)});
+      setWork({total:periodDatabase.interviews.length,interviews:periodDatabase.interviews});
+      setTodayWork(todayDatabase.interviews);
+      setTodaySchedule([...allTodayDatabase.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))));
+      setTomorrowSchedule([...allTomorrowDatabase.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))));
     }).finally(()=>setLoading(false));
-  },[period,user.id,user.permissions?.googleSheet]);
+  },[period,user.id]);
 
   const todayTechnologies=useMemo(()=>todayWork.reduce((groups,item)=>groups.set(item.technology||'Unknown',(groups.get(item.technology||'Unknown')||0)+1),new Map()),[todayWork]);
   const cards=[['Supporting today',todayWork.length,UsersRound,'violet'],["Today's interviews",todaySchedule.length,CalendarCheck2,'cyan'],['In this period',stats?.total,ClipboardList,'blue'],['Selected / placed',stats?.selected,Trophy,'green']];

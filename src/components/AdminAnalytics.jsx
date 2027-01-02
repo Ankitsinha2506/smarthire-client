@@ -15,9 +15,9 @@ const colors=['#F97316','#3B37A3','#FF9F43','#4F46E5','#16A34A','#D97706','#6366
 
 export default function AdminAnalytics(){
   const {user}=useAuth(),[now,setNow]=useState(()=>new Date()),greeting=dashboardGreeting(user,now);
-  const [period,setPeriod]=useState('today'),[data,setData]=useState(null),[tomorrow,setTomorrow]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
+  const [period,setPeriod]=useState('all'),[data,setData]=useState(null),[tomorrow,setTomorrow]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
   useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(timer)},[]);
-  useRefreshEffect(()=>{const params=new URLSearchParams(Object.entries(getDateRange(period)).filter(([,v])=>v)),tomorrowParams=new URLSearchParams(getDateRange('tomorrow'));setLoading(true);Promise.all([api('/admin/analytics?'+params),api('/google-sheet/normalized?'+params),api('/interviews?limit=100&'+tomorrowParams),api('/google-sheet/normalized?'+tomorrowParams)]).then(([database,sheet,tomorrowDatabase,tomorrowSheet])=>{setData(mergeSheetAnalytics(database,sheet.items));setTomorrow([...tomorrowDatabase.items,...tomorrowSheet.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))))}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[period]);
+  useRefreshEffect(()=>{const params=new URLSearchParams(Object.entries(getDateRange(period)).filter(([,v])=>v)),tomorrowParams=new URLSearchParams(getDateRange('tomorrow'));setLoading(true);Promise.all([api('/admin/analytics?'+params),api('/interviews?limit=100&'+tomorrowParams)]).then(([database,tomorrowDatabase])=>{setData(database);setTomorrow([...tomorrowDatabase.items].sort((a,b)=>String(a.interviewTime).localeCompare(String(b.interviewTime))))}).catch(e=>setError(e.message)).finally(()=>setLoading(false))},[period]);
   if(error)return <div className="alert">{error}</div>;
   const k=data?.kpis||{},periodLabel=rangeOptions.find(([key])=>key===period)?.[1]||'Selected period';
   const cards=[

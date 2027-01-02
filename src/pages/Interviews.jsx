@@ -42,7 +42,7 @@ export default function Interviews(){
     requestRef.current?.abort();
     const controller=new AbortController();requestRef.current=controller;
     setLoading(true);setError('');
-    api('/interviews?'+qs()+'&includeSheet=true',{signal:controller.signal})
+    api('/interviews?'+qs(),{signal:controller.signal})
       .then(result=>{if(!controller.signal.aborted){setItems(result.items);setMeta(result)}})
       .catch(e=>{if(!controller.signal.aborted)setError(e.message)})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
